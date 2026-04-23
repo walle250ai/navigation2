@@ -36,6 +36,7 @@ struct Parameters
   double max_planner_duration;
   rclcpp::Duration costmap_update_timeout{0, 0};
   bool partial_plan_allowed;
+  double eta_max_speed;
 };
 
 /**
