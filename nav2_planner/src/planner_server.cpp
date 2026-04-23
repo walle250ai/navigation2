@@ -28,6 +28,7 @@
 #include "nav2_util/costmap.hpp"
 #include "nav2_ros_common/node_utils.hpp"
 #include "nav2_util/geometry_utils.hpp"
+using nav2_util::geometry_utils::calculate_path_length;
 #include "nav2_costmap_2d/cost_values.hpp"
 #include "nav2_costmap_2d/costmap_layer.hpp"
 #include "nav2_costmap_2d/layered_costmap.hpp"
@@ -120,6 +121,7 @@ PlannerServer::on_configure(const rclcpp_lifecycle::State & state)
 
   // Initialize pubs & subs
   plan_publisher_ = create_publisher<nav_msgs::msg::Path>("plan");
+  eta_publisher_ = create_publisher<nav2_msgs::msg::NavigationETA>("navigation_eta");
 
   // Create is path valid service
   is_path_valid_service_ = std::make_unique<IsPathValidService>(
@@ -149,6 +151,7 @@ PlannerServer::on_activate(const rclcpp_lifecycle::State & /*state*/)
   RCLCPP_INFO(get_logger(), "Activating");
 
   plan_publisher_->on_activate();
+  eta_publisher_->on_activate();
   action_server_pose_->activate();
   action_server_poses_->activate();
   param_handler_->activate();
@@ -178,6 +181,7 @@ PlannerServer::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
   action_server_pose_->deactivate();
   action_server_poses_->deactivate();
   plan_publisher_->on_deactivate();
+  eta_publisher_->on_deactivate();
   param_handler_->deactivate();
 
   /*
@@ -653,6 +657,18 @@ PlannerServer::publishPlan(const nav_msgs::msg::Path & path)
   auto msg = std::make_unique<nav_msgs::msg::Path>(path);
   if (plan_publisher_->is_activated() && plan_publisher_->get_subscription_count() > 0) {
     plan_publisher_->publish(std::move(msg));
+  }
+
+  double remaining_distance = calculate_path_length(path);
+  double estimated_seconds = remaining_distance / params_->eta_max_speed;
+
+  auto eta_msg = std::make_unique<nav2_msgs::msg::NavigationETA>();
+  eta_msg->remaining_distance = remaining_distance;
+  eta_msg->estimated_seconds = estimated_seconds;
+  eta_msg->stamp = now();
+
+  if (eta_publisher_->is_activated() && eta_publisher_->get_subscription_count() > 0) {
+    eta_publisher_->publish(std::move(eta_msg));
   }
 }
 

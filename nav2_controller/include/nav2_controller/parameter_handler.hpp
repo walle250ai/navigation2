@@ -51,6 +51,7 @@ struct Parameters
   std::vector<std::string> controller_types;
   std::vector<std::string> path_handler_ids;
   std::vector<std::string> path_handler_types;
+  double eta_max_speed;
 };
 
 /**

@@ -48,6 +48,7 @@ ParameterHandler::ParameterHandler(
     "costmap_update_timeout", 1.0);
   params_.costmap_update_timeout = rclcpp::Duration::from_seconds(costmap_update_timeout_dbl);
   params_.partial_plan_allowed = node->declare_or_get_parameter("allow_partial_planning", false);
+  params_.eta_max_speed = node->declare_or_get_parameter("eta_max_speed", 0.5);
 
   if (params_.planner_ids == default_ids_) {
     for (size_t i = 0; i < default_ids_.size(); ++i) {

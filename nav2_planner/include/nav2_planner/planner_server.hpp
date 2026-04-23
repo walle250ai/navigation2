@@ -29,6 +29,7 @@
 #include "nav2_msgs/action/compute_path_to_pose.hpp"
 #include "nav2_msgs/action/compute_path_through_poses.hpp"
 #include "nav2_msgs/msg/costmap.hpp"
+#include "nav2_msgs/msg/navigation_eta.hpp"
 #include "nav2_util/robot_utils.hpp"
 #include "nav2_ros_common/simple_action_server.hpp"
 #include "nav2_ros_common/service_server.hpp"
@@ -238,6 +239,9 @@ protected:
 
   // Publishers for the path
   nav2::Publisher<nav_msgs::msg::Path>::SharedPtr plan_publisher_;
+
+  // Publisher for ETA (Estimated Time of Arrival)
+  nav2::Publisher<nav2_msgs::msg::NavigationETA>::SharedPtr eta_publisher_;
 
   // Service to determine if the path is valid
   std::unique_ptr<IsPathValidService> is_path_valid_service_;

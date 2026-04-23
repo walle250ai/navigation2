@@ -191,6 +191,7 @@ ControllerServer::on_configure(const rclcpp_lifecycle::State & state)
   vel_publisher_ = std::make_unique<nav2_util::TwistPublisher>(node, "cmd_vel");
   transformed_plan_pub_ = create_publisher<nav_msgs::msg::Path>("transformed_global_plan");
   tracking_feedback_pub_ = create_publisher<nav2_msgs::msg::TrackingFeedback>("tracking_feedback");
+  eta_publisher_ = create_publisher<nav2_msgs::msg::NavigationETA>("navigation_eta");
 
   // Create the action server that we implement with our followPath method
   // This may throw due to real-time prioritization if user doesn't have real-time permissions
@@ -231,6 +232,7 @@ ControllerServer::on_activate(const rclcpp_lifecycle::State & /*state*/)
   vel_publisher_->on_activate();
   transformed_plan_pub_->on_activate();
   tracking_feedback_pub_->on_activate();
+  eta_publisher_->on_activate();
   action_server_->activate();
   param_handler_->activate();
 
@@ -278,6 +280,7 @@ ControllerServer::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
   vel_publisher_->on_deactivate();
   transformed_plan_pub_->on_deactivate();
   tracking_feedback_pub_->on_deactivate();
+  eta_publisher_->on_deactivate();
   param_handler_->deactivate();
 
   // destroy bond connection
@@ -791,6 +794,18 @@ void ControllerServer::computeAndPublishVelocity()
     current_tracking_feedback = *tracking_feedback_msg;
     if (tracking_feedback_pub_->get_subscription_count() > 0) {
       tracking_feedback_pub_->publish(std::move(tracking_feedback_msg));
+    }
+
+    double remaining_distance = current_tracking_feedback.remaining_path_length;
+    double estimated_seconds = remaining_distance / params_->eta_max_speed;
+
+    auto eta_msg = std::make_unique<nav2_msgs::msg::NavigationETA>();
+    eta_msg->remaining_distance = remaining_distance;
+    eta_msg->estimated_seconds = estimated_seconds;
+    eta_msg->stamp = now();
+
+    if (eta_publisher_->is_activated() && eta_publisher_->get_subscription_count() > 0) {
+      eta_publisher_->publish(std::move(eta_msg));
     }
   }
 

@@ -40,6 +40,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/RouteEdge.msg"
   "msg/EdgeCost.msg"
   "msg/TrackingFeedback.msg"
+  "msg/NavigationETA.msg"
   "srv/GetCosts.srv"
   "msg/PolygonObject.msg"
   "msg/CircleObject.msg"

@@ -50,6 +50,7 @@ ParameterHandler::ParameterHandler(
   params_.odom_topic = node->declare_or_get_parameter("odom_topic", std::string("odom"));
   params_.odom_duration = node->declare_or_get_parameter("odom_duration", 0.3);
   params_.search_window = node->declare_or_get_parameter("search_window", 2.0);
+  params_.eta_max_speed = node->declare_or_get_parameter("eta_max_speed", 0.5);
 
   RCLCPP_INFO(
     logger_,
